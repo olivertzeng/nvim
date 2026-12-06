@@ -131,4 +131,3 @@ end, { desc = "Yank git link" })
 -- Special Tools Replacements
 map("n", "<leader>fo", "<CMD>GitConflictListQf<CR>", { desc = "List Git conflicts" })
 map("n", "<leader>fp", "<CMD>Lazy<CR>", { desc = "Search/Manage plugins" })
-map("n", "<leader>fs", "<CMD>IconPickerNormal<CR>", { desc = "Search symbols/emojis" })

@@ -12,11 +12,9 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 for _, source in ipairs({
-	"core.main",
-	"core.plugins",
-	"core.keybindings",
-	"core.utils",
-	"core.autocommands",
+	"core.keymaps",
+	"core.options",
+	"core.autocmds",
 }) do
 	local status_ok, fault = pcall(require, source)
 	if not status_ok then

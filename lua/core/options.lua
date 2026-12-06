@@ -4,72 +4,60 @@
 -- ============================================================================
 
 local is_ssh = vim.fn.exists("$SSH_CLIENT") == 1 or vim.fn.exists("$SSH_TTY") == 1
-local opt = vim.opt
+
+vim.env.LC_ALL = "C.UTF-8"
+vim.env.LANGUAGE = "C"
 
 -- Appearance & UI
-opt.termguicolors = true
-opt.signcolumn = "yes"
-opt.number = true
-opt.relativenumber = true
-opt.numberwidth = 4
-opt.cursorline = true
-opt.cursorlineopt = "number"
-opt.colorcolumn = "100"
-opt.showmode = true
-opt.laststatus = 3
-opt.scrolloff = 5
-opt.breakindent = true
-opt.breakindentopt = "shift:2,min:40,sbr"
-opt.linebreak = true
+vim.opt.breakindent = true
+vim.opt.breakindentopt = "shift:2,min:40,sbr"
+vim.opt.colorcolumn = "100"
+vim.opt.cursorline = true
+vim.opt.cursorlineopt = "number"
+vim.opt.laststatus = 3
+vim.opt.linebreak = true
+vim.opt.number = true
+vim.opt.numberwidth = 4
+vim.opt.relativenumber = true
+vim.opt.scrolloff = 5
+vim.opt.showmode = true
+vim.opt.signcolumn = "yes"
+vim.opt.termguicolors = true
 
 -- Behavior & Logic
-opt.autochdir = true
-opt.autowrite = true
-opt.confirm = true
-opt.hidden = true
-opt.ignorecase = true
-opt.smartcase = true
-opt.hlsearch = true
-opt.mouse = "a"
-opt.mousemoveevent = true
-opt.updatetime = 100
-opt.clipboard = "unnamedplus"
+vim.opt.autowrite = true
+vim.opt.confirm = true
+vim.opt.hidden = true
+vim.opt.hlsearch = true
+vim.opt.ignorecase = true
+vim.opt.mouse = "a"
+vim.opt.mousemoveevent = true
+vim.opt.smartcase = true
+vim.opt.updatetime = 100
 
 if is_ssh then
-	vim.opt.clipboard = ""
-
-	local osc52_group = vim.api.nvim_create_augroup("OSC52Yank", { clear = true })
-
-	vim.api.nvim_create_autocmd("TextYankPost", {
-		group = osc52_group,
-		callback = function()
-			if vim.v.event.operator == "y" then
-				require("vim.ui.clipboard.osc52").copy("+")(vim.v.event.regcontents)
-			end
-		end,
-	})
-else
-	vim.opt.clipboard = "unnamedplus"
+    vim.g.clipboard = "osc52"
 end
+vim.opt.clipboard = "unnamedplus"
 
 -- Indentation
-opt.expandtab = true
-opt.shiftwidth = 4
-opt.tabstop = 4
-opt.softtabstop = 4
+vim.opt.expandtab = true
+vim.opt.shiftwidth = 4
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
 
 -- File & Session Management
-opt.undofile = true
-opt.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+vim.opt.undofile = true
+vim.opt.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 vim.opt.shortmess:append("sIW")
 
 -- Folding (Native 0.11+ Treesitter folding)
-opt.foldenable = true
-opt.foldmethod = "expr"
-opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-opt.foldlevel = 99
-opt.foldlevelstart = 99
-opt.foldopen = "jump,block,hor,mark,percent,quickfix,search,tag,undo"
+vim.opt.foldenable = true
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
+vim.opt.foldopen = "jump,block,hor,mark,percent,quickfix,search,tag,undo"
 
 -- Custom Filetypes
 vim.filetype.add({

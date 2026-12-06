@@ -75,7 +75,6 @@ return {
 		dependencies = "kevinhwang91/promise-async",
 		opts = {},
 	},
-	{ "stevearc/oil.nvim", lazy = false, opts = {}, dependencies = { "echasnovski/mini.icons" } },
 	{
 		"A7Lavinraj/fyler.nvim",
 		dependencies = { "echasnovski/mini.icons" },
@@ -126,32 +125,11 @@ return {
 						"css_variables",
 						"gopls",
 						"lua_ls",
-						-- "ltex",
+						"markdown_oxide",
 						"marksman",
+						"ruff",
 						"texlab",
 						"ts_ls",
-
-						-- -- === Formatter ===
-						-- "black",
-						-- "biome",
-						-- "cbfmt",
-						-- "clang-format",
-						-- "gofumpt",
-						-- "goimports-reviser",
-						-- "isort",
-						-- "latexindent",
-						-- "shfmt",
-						-- "stylua",
-						--
-						-- -- === Linter ===
-						-- "gitlint",
-						-- "markdownlint-cli2",
-						-- "revive",
-						-- "staticcheck",
-						-- "stylelint",
-						-- "systemdlint",
-						--
-						-- "markdown-toc",
 					},
 				},
 			},
@@ -161,7 +139,33 @@ return {
 			require("configs.lspconfig")
 		end,
 	},
-	{ "williamboman/mason.nvim", cmd = "Mason", opts = {} },
+	{
+		"WhoIsSethDaniel/mason-tool-installer.nvim",
+		dependencies = { "williamboman/mason.nvim" },
+		opts = {
+			ensure_installed = {
+				-- Formatter
+				"black",
+				"biome",
+				"cbfmt",
+				"clang-format",
+				"gofumpt",
+				"goimports-reviser",
+				"isort",
+				"latexindent",
+				"shfmt",
+				"stylua",
+				-- Linter & Tools
+				"gitlint",
+				"markdownlint-cli2",
+				"markdown-toc",
+				"revive",
+				"staticcheck",
+				"stylelint",
+				"systemdlint",
+			},
+		},
+	},
 	{ "j-hui/fidget.nvim", event = "VimEnter", opts = {} },
 	{ "folke/trouble.nvim", cmd = "Trouble", opts = {} },
 	{ "danymat/neogen", config = true },
@@ -327,14 +331,79 @@ return {
 	},
 	{
 		"stevearc/conform.nvim",
-		event = { "BufWritePre" },
-		opts = {
-			formatters_by_ft = {
-				lua = { "stylua" },
-				javascript = { "prettier", "biome", stop_after_first = true },
-				typescript = { "prettier", "biome", stop_after_first = true },
+		cmd = { "ConformInfo" },
+		keys = {
+			{
+				"<leader>F",
+				function()
+					require("conform").format({ async = true, lsp_format = "fallback" })
+				end,
+				mode = { "n", "v" },
+				desc = "Format file (Conform)",
 			},
-			format_on_save = { timeout_ms = 500, lsp_fallback = true },
 		},
+		opts = {
+			formatters = {
+				["clang-format"] = {
+					prepend_args = {
+						"--fallback-style={BasedOnStyle: LLVM, UseTab: Always, IndentWidth: 4, TabWidth: 4}",
+					},
+				},
+				biome = {
+					prepend_args = { "--indent-width=4" },
+				},
+			},
+			formatters_by_ft = {
+				["*"] = { "trim_whitespace" },
+				bash = { "shfmt" },
+				c = { "clang-format" },
+				cpp = { "clang-format" },
+				css = { "biome" },
+				go = { "goimports-reviser", "gofumpt" },
+				javascript = { "biome" },
+				javascriptreact = { "biome" },
+				json = { "biome" },
+				jsonc = { "biome" },
+				lua = { "stylua" },
+				markdown = { "cbfmt" },
+				plaintex = { "latexindent" },
+				python = { "ruff_organize_imports", "ruff_format" },
+				sh = { "shfmt" },
+				tex = { "latexindent" },
+				typescript = { "biome" },
+				typescriptreact = { "biome" },
+			},
+		},
+	},
+	{
+		"mfussenegger/nvim-lint",
+		event = { "BufReadPre", "BufNewFile" },
+		config = function()
+			local lint = require("lint")
+			lint.linters_by_ft = {
+				gitcommit = { "gitlint" },
+				markdown = { "markdownlint-cli2" },
+				css = { "stylelint" },
+				scss = { "stylelint" },
+				systemd = { "systemdlint" },
+				go = { "revive" },
+			}
+
+			vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+				group = vim.api.nvim_create_augroup("nvim_lint", { clear = true }),
+				callback = function()
+					if vim.bo.modifiable then
+						lint.try_lint()
+					end
+				end,
+			})
+		end,
+	},
+	{
+		"kevalin/mermaid.nvim",
+		dependencies = { "nvim-treesitter/nvim-treesitter" },
+		config = function()
+			require("mermaid").setup()
+		end,
 	},
 }
