@@ -35,11 +35,27 @@ vim.opt.mousemoveevent = true
 vim.opt.smartcase = true
 vim.opt.updatetime = 100
 
+local function paste()
+	return {
+		vim.split(vim.fn.getreg(""), "\n"),
+		vim.fn.getregtype(""),
+	}
+end
+
 if is_ssh then
-    vim.g.clipboard = "osc52"
+	vim.g.clipboard = {
+		name = "OSC 52",
+		copy = {
+			["+"] = require("vim.ui.clipboard.osc52").copy("+"),
+			["*"] = require("vim.ui.clipboard.osc52").copy("*"),
+		},
+		paste = {
+			["+"] = paste,
+			["*"] = paste,
+		},
+	}
 end
 vim.opt.clipboard = "unnamedplus"
-
 -- Indentation
 vim.opt.expandtab = true
 vim.opt.shiftwidth = 4
