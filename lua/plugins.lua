@@ -350,7 +350,12 @@ return {
 				go = { "goimports-reviser", "gofumpt" },
 				javascript = { "biome" },
 				javascriptreact = { "biome" },
-				json = { "biome" },
+				json = function(bufnr)
+					if vim.api.nvim_buf_get_name(bufnr):lower():match("%.nsp$") then
+						return { "nsp_format" }
+					end
+					return { "biome" }
+				end,
 				jsonc = { "biome" },
 				lua = { "stylua" },
 				markdown = { "injected" },
@@ -362,16 +367,71 @@ return {
 				typescriptreact = { "biome" },
 			},
 			formatters = {
+				nsp_format = {
+					command = "python3",
+					stdin = true,
+					args = {
+						"-c",
+						[[
+import json, sys
+
+data = json.load(sys.stdin)
+
+def expand_list(arr):
+    return len(arr) > 0 and any(isinstance(x, (dict, list)) for x in arr)
+
+def expand_dict(obj, depth):
+    if len(obj) == 0:
+        return False
+    if depth == 0:
+        return True
+    return any(
+        (isinstance(v, list) and expand_list(v))
+        or (isinstance(v, dict) and expand_dict(v, depth + 1))
+        for v in obj.values()
+    )
+
+def fmt(val, depth=0):
+    if isinstance(val, dict):
+        if not val:
+            return "{}"
+        if expand_dict(val, depth):
+            pad = "\t" * (depth + 1)
+            end_pad = "\t" * depth
+            items = [
+                f"{pad}{json.dumps(k, ensure_ascii=False)}: {fmt(v, depth + 1)}"
+                for k, v in val.items()
+            ]
+            return "{\n" + ",\n".join(items) + f"\n{end_pad}}}"
+        items = [
+            f"{json.dumps(k, ensure_ascii=False)}: {fmt(v, depth + 1)}"
+            for k, v in val.items()
+        ]
+        return "{ " + ", ".join(items) + " }"
+    if isinstance(val, list):
+        if not val:
+            return "[]"
+        if expand_list(val):
+            pad = "\t" * (depth + 1)
+            end_pad = "\t" * depth
+            items = [f"{pad}{fmt(x, depth + 1)}" for x in val]
+            return "[\n" + ",\n".join(items) + f"\n{end_pad}]"
+        return "[" + ", ".join(fmt(x, depth + 1) for x in val) + "]"
+    return json.dumps(val, ensure_ascii=False)
+
+sys.stdout.write(fmt(data, 0) + "\n")
+]],
+					},
+				},
 				biome = {
 					args = function(self, ctx)
-						local filename = ctx.filename:gsub("%.nsp$", ".json")
 						if self:cwd(ctx) then
-							return { "format", "--stdin-file-path", filename }
+							return { "format", "--stdin-file-path", "$FILENAME" }
 						end
 						return {
 							"format",
 							"--stdin-file-path",
-							filename,
+							"$FILENAME",
 							"--indent-style",
 							vim.bo[ctx.buf].expandtab and "space" or "tab",
 							"--indent-width",
