@@ -157,7 +157,6 @@ return {
 				"stylua",
 				-- Linter & Tools
 				"gitlint",
-				"markdownlint-cli2",
 				"markdown-toc",
 				"revive",
 				"staticcheck",
@@ -372,7 +371,6 @@ return {
 			local lint = require("lint")
 			lint.linters_by_ft = {
 				gitcommit = { "gitlint" },
-				markdown = { "markdownlint-cli2" },
 				css = { "stylelint" },
 				scss = { "stylelint" },
 				systemd = { "systemdlint" },
