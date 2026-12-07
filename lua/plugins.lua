@@ -343,16 +343,6 @@ return {
 			},
 		},
 		opts = {
-			formatters = {
-				["clang-format"] = {
-					prepend_args = {
-						"--fallback-style={BasedOnStyle: LLVM, UseTab: Always, IndentWidth: 4, TabWidth: 4}",
-					},
-				},
-				biome = {
-					prepend_args = { "--indent-width=4" },
-				},
-			},
 			formatters_by_ft = {
 				["*"] = { "trim_whitespace" },
 				bash = { "shfmt" },
