@@ -46,6 +46,5 @@ cmd("LspAttach", {
 	map("K", buf.hover, "Hover docs")
 	map("<leader>rn", buf.rename, "LSP rename")
 	map("<leader>ca", buf.code_action, "Code action")
-	map("<leader>F", function() require("conform").format({ async = true }) end, "Format file (Conform)")
 	end,
 })

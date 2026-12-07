@@ -302,7 +302,6 @@ return {
 	{ "jaimecgomezz/here.term", event = "VimEnter" },
 	{ "nvzone/showkeys", cmd = "ShowkeysToggle" },
 	{ "tiagovla/scope.nvim", event = "VimEnter", opts = {} },
-	{ "tpope/vim-sleuth", event = "VimEnter" },
 
 	-- ── Modern Alternatives ────────
 	{
@@ -354,13 +353,68 @@ return {
 				json = { "biome" },
 				jsonc = { "biome" },
 				lua = { "stylua" },
-				markdown = { "cbfmt" },
+				markdown = { "injected" },
 				plaintex = { "latexindent" },
 				python = { "ruff_organize_imports", "ruff_format" },
 				sh = { "shfmt" },
 				tex = { "latexindent" },
 				typescript = { "biome" },
 				typescriptreact = { "biome" },
+			},
+			formatters = {
+				biome = {
+					args = function(self, ctx)
+						local filename = ctx.filename:gsub("%.nsp$", ".json")
+						if self:cwd(ctx) then
+							return { "format", "--stdin-file-path", filename }
+						end
+						return {
+							"format",
+							"--stdin-file-path",
+							filename,
+							"--indent-style",
+							vim.bo[ctx.buf].expandtab and "space" or "tab",
+							"--indent-width",
+							tostring(ctx.shiftwidth),
+						}
+					end,
+				},
+				stylua = {
+					prepend_args = function(self, ctx)
+						if self:cwd(ctx) or vim.fs.find(".editorconfig", { path = ctx.dirname, upward = true })[1] then
+							return {}
+						end
+						return { "--indent-type", "Tabs", "--indent-width", "4" }
+					end,
+				},
+				["clang-format"] = {
+					prepend_args = function(_, ctx)
+						if
+							vim.fs.find({ ".clang-format", "_clang-format" }, { path = ctx.dirname, upward = true })[1]
+						then
+							return {}
+						end
+						return { "--style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Always}" }
+					end,
+				},
+				ruff_format = {
+					args = function(self, ctx)
+						if self:cwd(ctx) then
+							return { "format", "--force-exclude", "--stdin-filename", "$FILENAME", "-" }
+						end
+						return {
+							"format",
+							"--config",
+							'format.indent-style="tab"',
+							"--config",
+							"indent-width=4",
+							"--force-exclude",
+							"--stdin-filename",
+							"$FILENAME",
+							"-",
+						}
+					end,
+				},
 			},
 		},
 	},
