@@ -147,7 +147,6 @@ return {
 				-- Formatter
 				"black",
 				"biome",
-				"cbfmt",
 				"clang-format",
 				"gofumpt",
 				"goimports-reviser",

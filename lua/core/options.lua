@@ -57,6 +57,7 @@ if is_ssh then
 end
 vim.opt.clipboard = "unnamedplus"
 -- Indentation
+vim.g.python_recommended_style = 0
 vim.opt.expandtab = false
 vim.opt.shiftwidth = 4
 vim.opt.tabstop = 4
